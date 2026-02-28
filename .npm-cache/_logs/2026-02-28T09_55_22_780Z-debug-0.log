@@ -1,0 +1,35 @@
+0 verbose cli /Users/sahilraj/.nvm/versions/node/v22.14.0/bin/node /Users/sahilraj/.nvm/versions/node/v22.14.0/bin/npm
+1 info using npm@10.9.2
+2 info using node@v22.14.0
+3 silly config load:file:/Users/sahilraj/.nvm/versions/node/v22.14.0/lib/node_modules/npm/npmrc
+4 silly config load:file:/Users/sahilraj/Desktop/Projects/.npmrc
+5 silly config load:file:/Users/sahilraj/.npmrc
+6 silly config load:file:/Users/sahilraj/.nvm/versions/node/v22.14.0/etc/npmrc
+7 verbose title npm create vite@latest . --template react-ts
+8 verbose argv "create" "vite@latest" "." "--" "--template" "react-ts"
+9 verbose logfile logs-max:10 dir:/Users/sahilraj/Desktop/Projects/geotagger/.npm-cache/_logs/2026-02-28T09_55_22_780Z-
+10 verbose logfile /Users/sahilraj/Desktop/Projects/geotagger/.npm-cache/_logs/2026-02-28T09_55_22_780Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:2197815296 maxSize:549453824 maxEntrySize:274726912
+13 http fetch GET 200 https://registry.npmjs.org/create-vite 1212ms (cache miss)
+14 silly packumentCache heap:2197815296 maxSize:549453824 maxEntrySize:274726912
+15 warn exec The following package was not found and will be installed: create-vite@8.3.0
+16 silly idealTree buildDeps
+17 silly fetch manifest create-vite@8.3.0
+18 silly packumentCache full:https://registry.npmjs.org/create-vite cache-miss
+19 http fetch GET 200 https://registry.npmjs.org/create-vite 451ms (cache miss)
+20 silly packumentCache full:https://registry.npmjs.org/create-vite set size:undefined disposed:false
+21 silly placeDep ROOT create-vite@8.3.0 OK for:  want: 8.3.0
+22 silly reify moves {}
+23 silly audit bulk request { 'create-vite': [ '8.3.0' ] }
+24 http cache create-vite@https://registry.npmjs.org/create-vite/-/create-vite-8.3.0.tgz 0ms (cache hit)
+25 silly tarball no local data for create-vite@https://registry.npmjs.org/create-vite/-/create-vite-8.3.0.tgz. Extracting by manifest.
+26 http fetch POST 200 https://registry.npmjs.org/-/npm/v1/security/advisories/bulk 374ms
+27 silly audit report {}
+28 http fetch GET 200 https://registry.npmjs.org/create-vite/-/create-vite-8.3.0.tgz 498ms (cache miss)
+29 verbose cwd /Users/sahilraj/Desktop/Projects/geotagger
+30 verbose os Darwin 25.1.0
+31 verbose node v22.14.0
+32 verbose npm  v10.9.2
+33 verbose exit 0
+34 info ok
