@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import html2canvas from 'html2canvas';
 
 const defaultCoords = {
   lat: '13.147862',
@@ -63,6 +64,9 @@ function App() {
   );
   const [status, setStatus] = useState('');
   const [statusType, setStatusType] = useState('idle'); // idle | loading | success | error
+  const [downloadStatus, setDownloadStatus] = useState('idle'); // idle | loading | done | error
+
+  const cardRef = useRef(null);
 
   const hasCardData = useMemo(
     () => !!(imageUrl || imageFile || lat || lng || shortAddress || dateTimeLocal),
@@ -149,6 +153,33 @@ function App() {
     const q = `${latNum},${lngNum}`;
     return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=15&output=embed`;
   }, [lat, lng]);
+
+  const handleDownloadImage = async () => {
+    if (!cardRef.current) return;
+    try {
+      setDownloadStatus('loading');
+      const canvas = await html2canvas(cardRef.current, {
+        useCORS: true,
+        backgroundColor: '#020617',
+        scale: window.devicePixelRatio > 1 ? 2 : 1.5
+      });
+      const dataUrl = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      const safeTitle = (locationTitle || 'geotag')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+      link.download = `${safeTitle || 'geotag'}.png`;
+      link.href = dataUrl;
+      link.click();
+      setDownloadStatus('done');
+      setTimeout(() => setDownloadStatus('idle'), 1500);
+    } catch (err) {
+      console.error(err);
+      setDownloadStatus('error');
+      setTimeout(() => setDownloadStatus('idle'), 2000);
+    }
+  };
 
   return (
     <div className="app-shell">
@@ -284,51 +315,76 @@ function App() {
           </div>
 
           {hasCardData ? (
-            <article className="geotag-card" aria-label="Geotagged image preview">
-              <div className="geotag-image-wrapper">
-                {imageUrl ? (
-                  <img src={imageUrl} alt="Uploaded geotag source" className="geotag-image" />
-                ) : (
-                  <div className="geotag-image" />
-                )}
+            <>
+              <article
+                ref={cardRef}
+                className="geotag-card"
+                aria-label="Geotagged image preview"
+              >
+                <div className="geotag-image-wrapper">
+                  {imageUrl ? (
+                    <img src={imageUrl} alt="Uploaded geotag source" className="geotag-image" />
+                  ) : (
+                    <div className="geotag-image" />
+                  )}
 
-                <div className="geotag-overlay">
-                  <div className="geotag-overlay-left">
-                    <div className="geotag-map">
-                      {mapSrc ? (
-                        <iframe
-                          title="Map preview"
-                          src={mapSrc}
-                          loading="lazy"
-                          referrerPolicy="no-referrer-when-downgrade"
-                        />
-                      ) : null}
-                    </div>
-                    <div className="geotag-logo">© OpenStreetMap · Google Maps embed</div>
-                  </div>
-
-                  <div className="geotag-overlay-right">
-                    <div>
-                      <div className="geotag-location-title">
-                        {locationTitle || 'Pinned location'}
+                  <div className="geotag-overlay">
+                    <div className="geotag-overlay-left">
+                      <div className="geotag-map">
+                        {mapSrc ? (
+                          <iframe
+                            title="Map preview"
+                            src={mapSrc}
+                            loading="lazy"
+                            referrerPolicy="no-referrer-when-downgrade"
+                          />
+                        ) : null}
                       </div>
-                      {shortAddress && <div className="geotag-address">{shortAddress}</div>}
+                      <div className="geotag-logo">© OpenStreetMap · Google Maps embed</div>
                     </div>
 
-                    <div className="geotag-coords">
-                      {lat && <span className="geotag-coord-pill">Lat: {lat}</span>}
-                      {lng && <span className="geotag-coord-pill">Long: {lng}</span>}
-                    </div>
+                    <div className="geotag-overlay-right">
+                      <div>
+                        <div className="geotag-location-title">
+                          {locationTitle || 'Pinned location'}
+                        </div>
+                        {shortAddress && <div className="geotag-address">{shortAddress}</div>}
+                      </div>
 
-                    <div className="geotag-meta">
-                      {displayDateTime
-                        ? displayDateTime
-                        : isoDateTime || 'Set a date and time to show it here.'}
+                      <div className="geotag-coords">
+                        {lat && <span className="geotag-coord-pill">Lat: {lat}</span>}
+                        {lng && <span className="geotag-coord-pill">Long: {lng}</span>}
+                      </div>
+
+                      <div className="geotag-meta">
+                        {displayDateTime
+                          ? displayDateTime
+                          : isoDateTime || 'Set a date and time to show it here.'}
+                      </div>
                     </div>
                   </div>
                 </div>
+              </article>
+              <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
+                <button
+                  type="button"
+                  disabled={downloadStatus === 'loading'}
+                  onClick={handleDownloadImage}
+                  className="primary-button"
+                >
+                  <span className="button-badge">
+                    {downloadStatus === 'loading' ? 'Rendering' : 'Export'}
+                  </span>
+                  <span>
+                    {downloadStatus === 'loading'
+                      ? 'Preparing PNG…'
+                      : downloadStatus === 'done'
+                      ? 'Download ready'
+                      : 'Download geotag image'}
+                  </span>
+                </button>
               </div>
-            </article>
+            </>
           ) : (
             <div className="placeholder-card">
               <div className="placeholder-title">Your geotag will appear here</div>
