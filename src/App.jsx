@@ -145,13 +145,19 @@ function App() {
   const displayDateTime = formatDisplayDateTime(dateTimeLocal);
   const isoDateTime = formatDateTimeISO(dateTimeLocal);
 
-  const mapSrc = useMemo(() => {
+  const mapImageSrc = useMemo(() => {
     if (!lat || !lng) return null;
     const latNum = Number(lat);
     const lngNum = Number(lng);
     if (!Number.isFinite(latNum) || !Number.isFinite(lngNum)) return null;
-    const q = `${latNum},${lngNum}`;
-    return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=15&output=embed`;
+    const base = 'https://staticmap.openstreetmap.de/staticmap.php';
+    const params = new URLSearchParams({
+      center: `${latNum},${lngNum}`,
+      zoom: '16',
+      size: '200x170',
+      markers: `${latNum},${lngNum},red-pushpin`
+    });
+    return `${base}?${params.toString()}`;
   }, [lat, lng]);
 
   const handleDownloadImage = async () => {
@@ -331,16 +337,16 @@ function App() {
                   <div className="geotag-overlay">
                     <div className="geotag-overlay-left">
                       <div className="geotag-map">
-                        {mapSrc ? (
-                          <iframe
-                            title="Map preview"
-                            src={mapSrc}
+                        {mapImageSrc ? (
+                          <img
+                            src={mapImageSrc}
+                            alt="Map preview"
                             loading="lazy"
-                            referrerPolicy="no-referrer-when-downgrade"
+                            crossOrigin="anonymous"
                           />
                         ) : null}
                       </div>
-                      <div className="geotag-logo">© OpenStreetMap · Google Maps embed</div>
+                      <div className="geotag-logo">© OpenStreetMap</div>
                     </div>
 
                     <div className="geotag-overlay-right">
